@@ -1,0 +1,97 @@
+{
+  "shape": {
+    "rows": 859,
+    "columns": 3
+  },
+  "columns": [
+    "sequence",
+    "label",
+    "species"
+  ],
+  "labels": {
+    "unique": [
+      "Mammal",
+      "Bird",
+      "Fish",
+      "Insect",
+      "Plant",
+      "Bacteria"
+    ],
+    "counts": {
+      "Fish": 154,
+      "Plant": 145,
+      "Bird": 141,
+      "Mammal": 141,
+      "Insect": 140,
+      "Bacteria": 138
+    },
+    "percentages": {
+      "Fish": 17.927823050058205,
+      "Plant": 16.880093131548314,
+      "Bird": 16.41443538998836,
+      "Mammal": 16.41443538998836,
+      "Insect": 16.298020954598368,
+      "Bacteria": 16.065192083818395
+    }
+  },
+  "species": {
+    "unique_count": 43,
+    "top_10": {
+      "Escherichia coli": 38,
+      "Pseudomonas aeruginosa": 26,
+      "Columba livia": 25,
+      "Anopheles gambiae": 25,
+      "Solanum lycopersicum": 25,
+      "Bombyx mandarina": 25,
+      "Salmo salar": 25,
+      "Zea mays": 25,
+      "Meleagris gallopavo": 24,
+      "Glycine max": 23
+    }
+  },
+  "sequence_lengths": {
+    "min": 124,
+    "max": 1000,
+    "mean": 805.2270081490104,
+    "median": 1000.0,
+    "std": 257.0604962978349
+  },
+  "characters_found": [
+    "A",
+    "C",
+    "G",
+    "T"
+  ],
+  "samples": {
+    "Mammal": {
+      "species": NaN,
+      "sequence_preview": "ATCCTTTGGAGCCAAAGACTCGAACAGACATGCGAGACCTCTACCAACTGAAGGTTTCGTGAGCGCACTCCTTTGCCAAGATCTTGGTGAATAGTCTTTC",
+      "length": 1000
+    },
+    "Bird": {
+      "species": NaN,
+      "sequence_preview": "GCCCCCATAGCTTAACCCACAAAGCATGGCACTGAAGATGCCAAGATGGTACCTACTATACCTGTGGGCAAAAGACTTAGTCCTAACCTTTCTATTGGTT",
+      "length": 1000
+    },
+    "Fish": {
+      "species": NaN,
+      "sequence_preview": "CATTTCGCGGTGACGCAGAGCCGTAATGGCGGCCGTGTGCAGAATGCTGCGACAGGTTTCTCGTGCGCGCGCCGCTGTCAGACTGCTGTGTTCGCGCGCA",
+      "length": 1000
+    },
+    "Insect": {
+      "species": NaN,
+      "sequence_preview": "AAAATAAAGATATTGGAACTTTATATTTTATTTTTGGAGCTTGAGCTGGAATAGTTGGAACATCTTTAAGAATTTTAATTCGAGCTGAATTAGGACATCC",
+      "length": 656
+    },
+    "Plant": {
+      "species": NaN,
+      "sequence_preview": "TGGATAAATGGGGTGCTTTCCGATCTACGGTCCCTCGGAACAAAGGGTTAGGCAGGTAGTATGGGCCCTCTGACTTCCAGCTATGTGCTTGTGCGGCTCC",
+      "length": 1000
+    },
+    "Bacteria": {
+      "species": "Escherichia coli",
+      "sequence_preview": "ATGGCCGTTAAAGCCTCCGGGCGTTTTGTCCCTCCGTCAGCATTTACCGCAGGCACCGGTAAGACGTTTACCGGTGCTTATGCATGGAACGCGCCACGCG",
+      "length": 1000
+    }
+  }
+}

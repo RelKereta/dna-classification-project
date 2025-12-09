@@ -1,0 +1,44 @@
+{
+  "accuracy": 0.8516666666666667,
+  "macro_precision": 0.8587650680803282,
+  "macro_recall": 0.8516666666666667,
+  "macro_f1": 0.8532122155588081,
+  "per_class": {
+    "Bacteria": {
+      "precision": 0.9459459459459459,
+      "recall": 0.875,
+      "f1_score": 0.9090909090909091,
+      "support": 200
+    },
+    "Bird": {
+      "precision": 0.8137254901960784,
+      "recall": 0.83,
+      "f1_score": 0.8217821782178217,
+      "support": 200
+    },
+    "Fish": {
+      "precision": 0.8502673796791443,
+      "recall": 0.795,
+      "f1_score": 0.8217054263565892,
+      "support": 200
+    },
+    "Insect": {
+      "precision": 0.915,
+      "recall": 0.915,
+      "f1_score": 0.915,
+      "support": 200
+    },
+    "Mammal": {
+      "precision": 0.7160493827160493,
+      "recall": 0.87,
+      "f1_score": 0.7855530474040632,
+      "support": 200
+    },
+    "Plant": {
+      "precision": 0.9116022099447514,
+      "recall": 0.825,
+      "f1_score": 0.8661417322834646,
+      "support": 200
+    }
+  }
+}

@@ -1,0 +1,214 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+% The preceding line is only needed to identify funding in the first footnote. If that is unneeded, please comment it out.
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{url}
+\usepackage{hyperref}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{pgfplots}
+\usepackage{fancyhdr}
+\usepackage{indentfirst}
+\usetikzlibrary{patterns}
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+
+
+
+\makeatletter
+    \newcommand{\linebreakand}{%
+      \end{@IEEEauthorhalign}
+      \hfill\mbox{}\par
+      \mbox{}\hfill\begin{@IEEEauthorhalign}
+    }
+\makeatother
+
+\begin{document}
+
+% Title
+\title{Simulating Human Fetal Development in the Womb through Computational Visualization}
+
+
+% Authors
+\author{
+\IEEEauthorblockN{Almira Farahiyah Shafiqa Rana}
+\IEEEauthorblockA{\textit{Computer Science Department}}
+\IEEEauthorblockA{\textit{School of Computing and Creative Arts} \\
+\textit{Bina Nusantara University}, \\
+Jakarta, Indonesia 11480 \\
+sesilia.dewi@binus.ac.id}
+
+\and
+
+\IEEEauthorblockN{Sesillia Nadine Puspa Dewi}
+\IEEEauthorblockA{\textit{Computer Science Department}}
+\IEEEauthorblockA{\textit{School of Computing and Creative Arts} \\
+\textit{Bina Nusantara University}, \\
+Jakarta, Indonesia 11480 \\
+almira.rana@binus.ac.id}
+
+\and
+
+\IEEEauthorblockN{Louisa Mandy Halim}
+\IEEEauthorblockA{\textit{Computer Science Department}}
+\IEEEauthorblockA{\textit{School of Computing and Creative Arts} \\
+\textit{Bina Nusantara University}, \\
+Jakarta, Indonesia 11480 \\
+louisa.halim@binus.ac.id}
+}
+
+\maketitle
+
+% Abstract
+\begin{abstract}
+
+
+\end{abstract}
+
+% Keywords
+\begin{IEEEkeywords}
+Computational Biology, Fetal Development Simulation, Off-Lattice Agent-Based Model, Cellular Potts Model
+\end{IEEEkeywords}
+
+
+
+% -----------------------------
+% 2. Introduction
+% -----------------------------
+\section{Introduction}
+
+
+
+
+Cite related works here \cite{example}.
+
+
+% -----------------------------
+% 3. Methodology
+% -----------------------------
+\section{Methodology}
+
+\subsection{Mathematical Background}
+
+
+\subsection{Algorithms Used}
+
+	\subsubsection{Off-Lattice Agent-Based Growth Algorithm}
+
+
+
+	\subsubsection{Cellular Potts Model (CPM)}
+
+\subsection{Libraries Used}
+
+	\subsubsection{Cellular Potts Model (CPM)}
+
+	\subsubsection{Off-Lattice Agent-Based Algorithm}
+
+\subsection{Evaluation Metrics}
+% Replace the ellipsis with your actual metrics
+...
+\begin{itemize}
+    \item ...,
+    \item ...
+    \item ...
+    \item ...
+\end{itemize}
+
+
+% -----------------------------
+% 4. Results
+% -----------------------------
+
+\section{Results} 
+    \subsection{Code Repository}
+    \subsection{Charts}
+    \subsection{Screenshots}
+    \subsection{Parameters}
+    \subsection{Comparison Table}
+
+
+
+% -----------------------------
+% 5. Discussion
+% -----------------------------
+\section{Discussion}
+
+	\subsection{Off-Lattice Model Interpretation}
+
+	\subsection{Cellular Potts Model Interpretation}
+
+
+
+\begin{itemize}
+    \item \textbf{Smooth and cohesive tissue boundaries:} The CPM created more adhesive, well-defined tissue borders, effectively modeling collective tissue behavior.
+    
+    \item \textbf{Consistent differentiation patterns:} Morphogen templates produced structured differentiation, with cell types occupying anatomically appropriate regions.
+    
+    \item \textbf{Stable and less irregular organ shapes:} Organs tended to form smoother and more uniform shapes compared to the off-lattice method, indicating higher consistency across runs.
+\end{itemize}
+
+\begin{table}[ht]
+\centering
+\caption{Comparison of Off-Lattice Model and Cellular Potts Model (CPM) Interpretation}
+\begin{tabular}{|p{2cm}|p{3cm}|p{3cm}|}
+\hline
+\textbf{Feature} & \textbf{Off-Lattice Model} & \textbf{Cellular Potts Model (CPM)} \\ \hline
+
+    
+    Representation &
+    Individual agent-based cells &
+    Pixel-based contiguous tissues \\ \hline
+    
+    Shape quality &
+    Natural but variable &
+    Smooth and well-bounded \\ \hline
+    
+    Noise level &
+    Higher (random motion) &
+    Lower (energy minimization) \\ \hline
+    
+    Organ definition &
+    Emergent, irregular &
+    More stable and template-aligned \\ \hline
+    
+    Biological realism &
+    Good for movement and cell mechanics &
+    Good for tissue-level morphology \\ \hline
+    
+\end{tabular}
+\label{table:comparison}
+\end{table}
+
+
+
+
+% -----------------------------
+% 6. Conclusion
+% -----------------------------
+\section{Conclusion}
+Describe metrics and how results are measured.
+
+\begin{itemize}
+    \item Accuracy
+    \item RMSE
+    \item MAE
+    \item MAPE
+\end{itemize}
+
+
+% -----------------------------
+% 7. References
+% -----------------------------
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

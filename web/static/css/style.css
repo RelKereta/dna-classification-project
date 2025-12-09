@@ -1,0 +1,417 @@
+:root {
+    /* Color Palette */
+    --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    --success-gradient: linear-gradient(135deg, #00b09b 0%, #96c93d 100%);
+    --danger-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    --info-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    --warning-gradient: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+    
+    /* Glass effect colors */
+    --glass-bg: rgba(255, 255, 255, 0.15);
+    --glass-border: rgba(255, 255, 255, 0.3);
+    
+    /* DNA Colors */
+    --adenine: #00b894;     /* Teal */
+    --cytosine: #e67e22;    /* Orange */
+    --guanine: #3498db;     /* Sky Blue */
+    --thymine: #e74c3c;     /* Vermillion */
+    
+    /* Class Colors */
+    --mammal: #e74c3c;
+    --bird: #3498db;
+    --fish: #3498db;
+    --insect: #f1c40f;
+    --plant: #2ecc71;
+    --bacteria: #9b59b6;
+    
+    /* Shadows */
+    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.1);
+    --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.15);
+    --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.2);
+    
+    /* Typography */
+    --font-main: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: var(--font-main);
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    overflow-x: hidden;
+}
+
+.container {
+    width: 100%;
+    max-width: 1800px;
+    min-height: 1100px;
+    background: var(--glass-bg);
+    backdrop-filter: blur(20px);
+    border-radius: 30px;
+    border: 2px solid var(--glass-border);
+    padding: 50px;
+    box-shadow: var(--shadow-lg);
+}
+
+/* Header */
+header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.title {
+    font-size: 56px;
+    font-weight: 700;
+    color: white;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+    margin-bottom: 10px;
+    letter-spacing: -1px;
+}
+
+.subtitle {
+    font-size: 20px;
+    color: rgba(255, 255, 255, 0.9);
+    font-weight: 400;
+}
+
+/* Input Section */
+.input-section {
+    margin-bottom: 30px;
+}
+
+.dna-input {
+    width: 100%;
+    height: 160px;
+    background: white;
+    border: 3px solid rgba(255, 255, 255, 0.5);
+    border-radius: 20px;
+    padding: 20px;
+    font-family: 'Courier New', monospace;
+    font-size: 24px;
+    font-weight: 600;
+    resize: none;
+    transition: all 0.3s ease;
+    box-shadow: var(--shadow-md);
+    color: #2c3e50;
+}
+
+.dna-input:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.2), var(--shadow-lg);
+    transform: translateY(-2px);
+}
+
+.dna-input::placeholder {
+    color: #95a5a6;
+    font-size: 18px;
+}
+
+.input-info {
+    margin-top: 10px;
+    text-align: left;
+    padding-left: 10px;
+}
+
+#sequence-length {
+    color: white;
+    font-size: 18px;
+    font-weight: 500;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+/* Action Buttons */
+.action-buttons {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.btn {
+    padding: 18px 32px;
+    border: none;
+    border-radius: 15px;
+    font-size: 20px;
+    font-weight: 600;
+    color: white;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: var(--shadow-md);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.btn:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lg);
+}
+
+.btn:active {
+    transform: translateY(-1px);
+}
+
+.btn-predict {
+    background: var(--success-gradient);
+}
+
+.btn-clear {
+    background: var(--danger-gradient);
+}
+
+.btn-load {
+    background: var(--info-gradient);
+}
+
+.btn-random {
+    background: var(--warning-gradient);
+}
+
+/* Preset Buttons */
+.preset-buttons {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.preset-btn {
+    padding: 20px;
+    border: 3px solid white;
+    border-radius: 15px;
+    font-size: 22px;
+    font-weight: 600;
+    color: white;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: var(--shadow-md);
+    text-transform: capitalize;
+}
+
+.preset-btn:hover {
+    transform: translateY(-3px) scale(1.02);
+    box-shadow: var(--shadow-lg);
+    border-color: rgba(255, 255, 255, 0.8);
+}
+
+.preset-mammal {
+    background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+}
+
+.preset-bird {
+    background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+}
+
+.preset-fish {
+    background: linear-gradient(135deg, #1abc9c 0%, #16a085 100%);
+}
+
+.preset-insect {
+    background: linear-gradient(135deg, #f1c40f 0%, #f39c12 100%);
+}
+
+.preset-plant {
+    background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+}
+
+.preset-bacteria {
+    background: linear-gradient(135deg, #9b59b6 0%, #8e44ad 100%);
+}
+
+/* Results Section */
+.results-section {
+    background: white;
+    border-radius: 20px;
+    padding: 40px;
+    min-height: 420px;
+    box-shadow: var(--shadow-lg);
+    position: relative;
+}
+
+.results-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 340px;
+    color: #95a5a6;
+    font-size: 24px;
+    font-weight: 500;
+}
+
+.results-content {
+    animation: fadeIn 0.5s ease;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Model Results */
+.model-result {
+    margin-bottom: 40px;
+    padding-bottom: 30px;
+    border-bottom: 2px solid #ecf0f1;
+}
+
+.model-result:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+}
+
+.model-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.model-name {
+    font-size: 24px;
+    font-weight: 700;
+    color: #2c3e50;
+}
+
+.model-accuracy {
+    font-size: 18px;
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-weight: 600;
+}
+
+.acc-high {
+    background: #d4edda;
+    color: #155724;
+}
+
+.acc-medium {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.acc-low {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+.prediction-result {
+    font-size: 32px;
+    font-weight: 700;
+    margin-bottom: 25px;
+    padding: 15px;
+    border-radius: 15px;
+    text-align: center;
+}
+
+/* Probability Bars */
+.probabilities-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+
+.probability-item {
+    margin-bottom: 10px;
+}
+
+.prob-label {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    font-size: 16px;
+    font-weight: 600;
+    color: #2c3e50;
+}
+
+.prob-bar-container {
+    height: 24px;
+    background: #ecf0f1;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.prob-bar {
+    height: 100%;
+    border-radius: 12px;
+    transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+/* Loading Overlay */
+.loading-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(10px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.loading-overlay p {
+    color: white;
+    font-size: 24px;
+    font-weight: 600;
+    margin-top: 20px;
+}
+
+.spinner {
+    width: 60px;
+    height: 60px;
+    border: 6px solid rgba(255, 255, 255, 0.3);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Responsive Design */
+@media (max-width: 1400px) {
+    .container {
+        max-width: 1200px;
+    }
+    
+    .title {
+        font-size: 48px;
+    }
+    
+    .preset-buttons {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .action-buttons, .preset-buttons {
+        grid-template-columns: 1fr;
+    }
+    
+    .probabilities-grid {
+        grid-template-columns: 1fr;
+    }
+}

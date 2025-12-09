@@ -1,0 +1,7 @@
+{
+  "model": "Multinomial Naive Bayes",
+  "best_k": 6,
+  "best_alpha": 1.0,
+  "test_accuracy": 0.77,
+  "num_features": 4096
+}

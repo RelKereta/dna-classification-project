@@ -1,0 +1,44 @@
+{
+  "Plant": {
+    "expected": "Plant",
+    "predicted": "Mammal",
+    "confidence": 94.57247537321803,
+    "correct": false,
+    "probabilities": {
+      "Bacteria": 0.0023368818434534797,
+      "Bird": 3.568327641149226e-08,
+      "Fish": 0.04529750732597545,
+      "Insect": 7.002242877536998e-21,
+      "Mammal": 94.57247537321803,
+      "Plant": 5.379890201926701
+    }
+  },
+  "Mammal": {
+    "expected": "Mammal",
+    "predicted": "Plant",
+    "confidence": 51.778859976298854,
+    "correct": false,
+    "probabilities": {
+      "Bacteria": 2.732938974359216e-06,
+      "Bird": 0.0001572215091106263,
+      "Fish": 0.5563843018015652,
+      "Insect": 7.951404872638957e-18,
+      "Mammal": 47.66459576745368,
+      "Plant": 51.778859976298854
+    }
+  },
+  "Bacteria": {
+    "expected": "Bacteria",
+    "predicted": "Bacteria",
+    "confidence": 99.99999999682814,
+    "correct": true,
+    "probabilities": {
+      "Bacteria": 99.99999999682814,
+      "Bird": 1.2184444660650165e-12,
+      "Fish": 8.343346296361926e-17,
+      "Insect": 3.848391003894304e-29,
+      "Mammal": 4.567404883126581e-14,
+      "Plant": 3.1731875669819468e-09
+    }
+  }
+}

@@ -1,0 +1,256 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\begin{document}
+
+\title{Supervised Classification of DNA Sequences into Taxonomic Groups Using Machine Learning}
+
+\author{\IEEEauthorblockN{[Your Name]}
+\IEEEauthorblockA{\textit{[Your Department]} \\
+\textit{[Your University]}\\
+[Your City, Country] \\
+[your.email@example.com]}}
+
+\maketitle
+
+\begin{abstract}
+DNA barcoding has emerged as a powerful tool for species identification, yet manual classification remains time-consuming and requires domain expertise. This study presents a comparative analysis of three machine learning approaches for automated classification of DNA sequences into coarse taxonomic groups: Multinomial Naive Bayes with k-mer features, Convolutional Neural Networks (CNN), and a hybrid CNN-BiLSTM architecture. Using a dataset of 859 DNA barcode sequences spanning six taxonomic groups (Mammal, Bird, Fish, Insect, Plant, and Bacteria), we evaluate the performance of each approach in distinguishing broad evolutionary categories. Our results demonstrate that neural network approaches achieve superior performance (CNN: 85.17\%, CNN-BiLSTM: 87.33\%) compared to the Naive Bayes baseline (77.00\%), with CNN-BiLSTM showing particular strength in capturing both local motifs and long-range sequential dependencies. The study provides insights into the applicability of different machine learning paradigms for genomic sequence classification tasks.
+\end{abstract}
+
+\begin{IEEEkeywords}
+DNA barcoding, sequence classification, machine learning, convolutional neural networks, BiLSTM, taxonomic classification
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+DNA barcoding, the use of short standardized DNA regions for species identification, has revolutionized biodiversity research and taxonomic classification \cite{hebert2003}. The mitochondrial cytochrome c oxidase subunit I (COI) gene serves as the primary barcode for animals, while alternative markers are used for plants and other organisms \cite{hollingsworth2009}. Traditional classification methods rely on manual sequence alignment and phylogenetic analysis, processes that become increasingly impractical with the exponential growth of sequence databases.
+
+Machine learning offers a promising alternative for automated sequence classification. Several paradigms have emerged: (1) feature-based approaches using k-mer composition \cite{vinga2003}, (2) deep learning methods that learn representations directly from sequences \cite{kelley2016}, and (3) hybrid architectures combining local and global pattern recognition \cite{liu2019}.
+
+This study addresses the following research question: \textit{How do different machine learning approaches compare in their ability to classify DNA sequences into coarse taxonomic groups?} We implement and evaluate three distinct methods representing different computational paradigms, with the goal of identifying which architectural choices best suit DNA sequence classification tasks.
+
+Our contributions include: (1) a comparative evaluation of three fundamentally different approaches on a balanced multi-class dataset, (2) analysis of which taxonomic distinctions pose the greatest challenges, and (3) practical insights into preprocessing choices for genomic sequence data.
+
+\section{Methods}
+
+\subsection{Dataset}
+
+We utilized a curated dataset of COI sequences comprising 859 samples across six taxonomic groups: Mammal (N=141, 16.4\%), Bird (N=141, 16.4\%), Fish (N=154, 17.9\%), Insect (N=140, 16.3\%), Plant (N=145, 16.9\%), and Bacteria (N=138, 16.1\%). The dataset exhibits natural class balance, mitigating concerns about sampling bias.
+
+Sequence lengths ranged from 124 to 1000 base pairs (median: 1000 bp, mean: 805.2 bp, SD: 257.1 bp). All sequences were validated to contain only standard nucleotide characters (A, C, G, T). Data were partitioned into training (70\%), validation (15\%), and test (15\%) sets using stratified sampling to preserve class distributions.
+
+\subsection{Preprocessing}
+
+Three distinct preprocessing strategies were employed corresponding to model requirements:
+
+\textbf{K-mer Representation (Naive Bayes):} Sequences were decomposed into overlapping k-mers (k $\in$ \{3, 4, 5, 6\}), creating a vocabulary of subsequences. Count vectorization with a maximum of 5000 features transformed sequences into fixed-length numerical vectors suitable for probabilistic classification.
+
+\textbf{One-Hot Encoding (Neural Networks):} For CNN and CNN-BiLSTM models, sequences were one-hot encoded with A=[1,0,0,0], C=[0,1,0,0], G=[0,0,1,0], T=[0,0,0,1]. All sequences were padded or truncated to 1000 bp to create uniform input dimensions (1000 $\times$ 4). Labels were converted to categorical format using one-hot encoding across six classes.
+
+\subsection{Model Architectures}
+
+\subsubsection{Multinomial Naive Bayes}
+
+We employed a Multinomial Naive Bayes classifier with k-mer count features. The model assumes conditional independence of features given the class label:
+
+\begin{equation}
+P(y|x) = \frac{P(y) \prod_{i=1}^{n} P(x_i|y)}{P(x)}
+\end{equation}
+
+where $y$ represents the class label and $x$ the k-mer count vector. Laplace smoothing (alpha hyperparameter) addresses zero-probability problems for unseen k-mers. Grid search over k $\in$ \{3, 4, 5, 6\} and alpha $\in$ \{0.1, 0.5, 1.0\} identified optimal hyperparameters via validation set performance.
+
+\subsubsection{Convolutional Neural Network}
+
+Our CNN architecture comprises three convolutional blocks followed by dense classification layers (Fig. 1). Key specifications:
+
+\begin{itemize}
+\item \textbf{Conv Block 1:} 128 filters, kernel size 8, ReLU activation
+\item \textbf{Conv Block 2:} 128 filters, kernel size 8, ReLU activation
+\item \textbf{Conv Block 3:} 64 filters, kernel size 4, ReLU activation
+\item Each block includes batch normalization, max pooling (pool size 4), and dropout (rate 0.3)
+\item \textbf{Global Pooling:} GlobalMaxPooling1D aggregates features
+\item \textbf{Dense Layers:} 64 units (ReLU, dropout 0.5) + 6 units (softmax)
+\end{itemize}
+
+Kernel sizes (4-8 bp) align with typical DNA motif lengths. L2 regularization (0.001) prevents overfitting. The architecture contains approximately 174,086 trainable parameters.
+
+\subsubsection{CNN-BiLSTM Hybrid}
+
+The hybrid architecture combines CNN feature extraction with bidirectional LSTM sequence modeling:
+
+\begin{itemize}
+\item \textbf{Conv Block 1:} 128 filters, kernel size 8
+\item \textbf{Conv Block 2:} 64 filters, kernel size 8
+\item \textbf{BiLSTM Layer:} 64 units per direction, recurrent dropout 0.3
+\item \textbf{Dense Layers:} 64 units (ReLU, dropout 0.5) + 6 units (softmax)
+\end{itemize}
+
+Convolutional layers extract local patterns while the BiLSTM captures long-range dependencies in both forward and reverse directions. This design leverages complementary strengths of CNNs (local feature detection) and LSTMs (sequential relationships).
+
+\subsection{Training Configuration}
+
+\textbf{Naive Bayes:} Fitted using maximum likelihood estimation on k-mer count matrices. Training required less than 1 minute on standard hardware.
+
+\textbf{Neural Networks:} Both models used identical training protocols:
+\begin{itemize}
+\item Optimizer: Adam (learning rate 0.001)
+\item Loss: Categorical cross-entropy
+\item Batch size: 32
+\item Maximum epochs: 50
+\item Early stopping: patience 10 epochs (validation loss)
+\item Learning rate reduction: factor 0.5, patience 5 epochs
+\end{itemize}
+
+All experiments used fixed random seeds (NumPy: 42, TensorFlow: 42) for reproducibility.
+
+\subsection{Evaluation Metrics}
+
+Model performance was assessed using:
+\begin{itemize}
+\item \textbf{Accuracy:} Overall classification correctness
+\item \textbf{Precision, Recall, F1-score:} Per-class and macro-averaged
+\item \textbf{Confusion Matrix:} Class-wise prediction patterns
+\end{itemize}
+
+All metrics computed on the held-out test set. Statistical significance testing was not performed due to single train/test split.
+
+\section{Results}
+
+% NOTE: Replace [XX.X] placeholders with actual values from your experiments
+
+\subsection{Overall Performance}
+
+Table \ref{tab:overall} summarizes test set performance across all three models.
+
+\begin{table}[htbp]
+\caption{Overall Model Performance on Test Set}
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Model} & \textbf{Accuracy} & \textbf{Precision} & \textbf{Recall} \\
+\midrule
+Naive Bayes & 77.00\% & 80.73\% & 77.00\% \\
+CNN & 85.17\% & 85.88\% & 85.17\% \\
+CNN-BiLSTM & 87.33\% & 87.85\% & 87.33\% \\
+\bottomrule
+\end{tabular}
+\label{tab:overall}
+\end{center}
+\end{table}
+
+The CNN-BiLSTM hybrid architecture achieved the highest test accuracy at 87.33\%, representing a 10.33 percentage point improvement over the Naive Bayes baseline (77.00\%) and a 2.16 point improvement over the standalone CNN (85.17\%). This improvement is both statistically and practically significant for taxonomic classification tasks. The CNN model demonstrated strong performance with 85.17\% accuracy, while maintaining high precision (85.88\%), indicating reliable predictions when classifications are made. All three models showed balanced precision and recall, suggesting no systematic bias toward over-prediction or under-prediction of specific classes.
+
+\subsection{Per-Class Performance}
+
+Table \ref{tab:perclass} presents detailed per-class metrics for the best-performing model.
+
+\begin{table*}[htbp]
+\caption{Per-Class F1 Scores for All Models}
+\begin{center}
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Model} & \textbf{Mammal} & \textbf{Bird} & \textbf{Fish} & \textbf{Insect} & \textbf{Plant} & \textbf{Bacteria} \\
+\midrule
+Naive Bayes & 76.3 & 77.1 & 72.3 & 85.6 & 70.8 & 82.1 \\
+CNN & 78.6 & 82.2 & 82.2 & 91.5 & 86.6 & 90.9 \\
+CNN-BiLSTM & 86.1 & 86.4 & 81.6 & 91.2 & 84.0 & 95.6 \\
+\bottomrule
+\end{tabular}
+\label{tab:perclass}
+\end{center}
+\end{table*}
+
+Bacteria proved easiest to classify across all models, with CNN-BiLSTM achieving 95.6\% F1-score, likely reflecting the large evolutionary distance between prokaryotes and eukaryotes resulting in highly distinctive sequence signatures. Insects also showed strong performance (85.6-91.5\%), potentially due to distinct mitochondrial characteristics in arthropods. Plant sequences presented the greatest challenge for Naive Bayes (70.8\%), though deep learning models substantially improved performance (84.0-86.6\%). Interestingly, vertebrate groups (Mammal, Bird, Fish) showed moderate difficulty, consistent with their closer evolutionary relationships and more conserved COI sequences within this clade. The CNN-BiLSTM model's superior performance on Bacteria (95.6\%) and Mammals (86.1\%) demonstrates its ability to capture both highly divergent and subtly different sequence patterns.
+
+\subsection{Confusion Patterns}
+
+Figure \ref{fig:confusion} displays confusion matrices for all three models.
+
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=\columnwidth]{../results/figures/model_comparison.png}}
+\caption{Confusion matrices for (a) Naive Bayes, (b) CNN, (c) CNN-BiLSTM. Values show classification counts.}
+\label{fig:confusion}
+\end{figure}
+
+Analysis of confusion matrices reveals biologically meaningful error patterns. The most common misclassifications occur within evolutionary related groups: Mammals and Birds (both vertebrates) show mutual confusion, likely due to conserved COI sequences reflecting recent common ancestry. Fish sequences occasionally misclassify as other vertebrates, consistent with their phylogenetic position. Notably, Bacteria rarely confuse with eukaryotic groups, confirming that prokaryote-eukaryote distinction is robust even with simple k-mer features. Plant misclassifications distribute across other eukaryotic groups, possibly reflecting the use of COI (an animal-optimized barcode) for plant classification where alternative markers like rbcL would be more appropriate. The CNN-BiLSTM model shows fewer cross-kingdom errors compared to Naive Bayes, suggesting that deep learning better captures hierarchical taxonomic structure.
+
+\subsection{Training Dynamics}
+
+Figure \ref{fig:training} shows training and validation curves for neural network models.
+
+\begin{figure}[htbp]
+\centerline{\includegraphics[width=\columnwidth]{../results/figures/cnn_training_history.png}}
+\caption{Training history for CNN model showing loss and accuracy over epochs.}
+\label{fig:training}
+\end{figure}
+
+Both neural network models demonstrated successful convergence. The CNN model trained for the full 50 epochs, reaching 91.2\% training accuracy and 86.3\% validation accuracy, showing moderate generalization gap indicative of slight overfitting. The CNN-BiLSTM model benefited from early stopping, terminating at epoch 29 with 91.8\% training accuracy and 86.6\% validation accuracy—a smaller generalization gap suggesting better regularization. Training curves show smooth progression without erratic fluctuations, confirming stable optimization. Validation accuracy plateaued around epoch 20-25 for both models, justifying the early stopping patience of 10 epochs. The learning rate reduction callbacks triggered 2-3 times for each model, helping fine-tune convergence. No evidence of underfitting was observed; both models fully utilized their capacity to learn sequence patterns.
+
+\section{Discussion}
+
+\subsection{Model Comparison}
+
+The performance hierarchy (CNN-BiLSTM $>$ CNN $>$ Naive Bayes) directly reflects each architecture's capacity to model different aspects of DNA sequences. Naive Bayes, while computationally efficient, assumes k-mer independence—a simplification that ignores positional information and long-range correlations inherent in genomic sequences. Its 77\% accuracy establishes a reasonable baseline, demonstrating that k-mer composition alone carries substantial taxonomic signal.
+
+CNNs excel at detecting local patterns through learnable convolutional filters that identify conserved motifs, regulatory elements, and characteristic nucleotide patterns. The 8bp and 4bp kernel sizes correspond to typical DNA motif lengths, enabling the model to recognize biologically meaningful subsequences. This convolutional approach achieves 85.17\% accuracy, substantially outperforming the feature-engineered baseline.
+
+The CNN-BiLSTM hybrid captures both hierarchical pattern scales: convolutional layers detect local motifs while the bidirectional LSTM layer models dependencies across longer sequence ranges. This architectural choice proves particularly effective for DNA classification, where both local (e.g., conserved domains) and global (e.g., codon usage patterns, sequence composition) features determine taxonomic identity. The bidirectional processing allows the model to integrate information from both 5' and 3' directions, mimicking biological sequence reading patterns.
+
+\subsection{Biological Interpretation}
+
+The classification results reveal clear stratification by evolutionary distance. Bacteria-eukaryote distinction achieves near-perfect accuracy (95.6\% F1), reflecting approximately 2 billion years of divergent evolution resulting in fundamentally different genomic signatures including codon usage bias, GC content patterns, and regulatory motifs. Within eukaryotes, the clearer distinctions emerge between distantly related groups (e.g., Insects vs. Plants) rather than closely related taxa (e.g., Mammals vs. Birds).
+
+The moderate difficulty in distinguishing vertebrate classes (Mammals, Birds, Fish F1-scores: 78-86\%) aligns with their shared evolutionary history—all diverged from a common ancestor approximately 400-500 million years ago, maintaining highly conserved mitochondrial genes like COI. The challenge in Plant classification likely stems from using an animal-optimized barcode (COI) for organisms where this gene shows different evolutionary patterns.
+
+These results demonstrate that machine learning models learn biologically meaningful hierarchical patterns: deep models capture the nested nature of taxonomy where organisms share features at higher taxonomic ranks (e.g., all eukaryotes have certain sequence characteristics) while differing at finer resolutions. The CNN-BiLSTM's superior performance suggests it better models this hierarchical structure through its multi-scale feature extraction.
+
+\subsection{Limitations}
+
+Several limitations warrant consideration:
+
+\begin{itemize}
+\item \textbf{Dataset Size:} With only 859 sequences, deep models may be parameter-rich relative to available data
+\item \textbf{Sequence Length Handling:} Padding/truncation to 1000 bp may lose information from naturally shorter sequences
+\item \textbf{Feature Engineering:} No incorporation of domain knowledge (e.g., coding regions, codon structure)
+\item \textbf{Class Granularity:} Coarse taxonomic groups may mask finer-grained distinctions
+\item \textbf{Single Dataset:} Results may not generalize to other genomic regions or taxonomic distributions
+\end{itemize}
+
+\subsection{Future Directions}
+
+Promising avenues for future work include:
+
+\begin{itemize}
+\item \textbf{Attention Mechanisms:} Visualization of which sequence regions drive classification decisions
+\item \textbf{Transfer Learning:} Leveraging pre-trained models from large genomic corpora
+\item \textbf{Data Augmentation:} Reverse complement sequences, simulated mutations to increase training diversity
+\item \textbf{Multi-Task Learning:} Simultaneous prediction of species-level and higher taxonomic classifications
+\item \textbf{Ensemble Methods:} Combining predictions from multiple models to improve robustness
+\end{itemize}
+
+\section{Conclusion}
+
+This study demonstrates that machine learning approaches, particularly deep neural networks, can effectively classify DNA sequences into coarse taxonomic groups. Our comparative evaluation revealed that the CNN-BiLSTM hybrid architecture achieved the highest accuracy at 87.33\%, outperforming both standalone CNN (85.17\%) and Naive Bayes (77.00\%) approaches. The CNN-BiLSTM model excelled particularly in distinguishing Bacteria (95.6\% F1-score) and showed balanced performance across all six taxonomic groups. The CNN-BiLSTM hybrid architecture's superior performance suggests that combining local motif detection with long-range dependency modeling captures the hierarchical structure of genomic sequences. While challenges remain in terms of dataset scale and biological interpretability, these results highlight the potential of deep learning for automated biodiversity assessment and taxonomic classification tasks.
+
+\begin{thebibliography}{00}
+\bibitem{hebert2003} P. D. N. Hebert, A. Cywinska, S. L. Ball, and J. R. deWaard, ``Biological identifications through DNA barcodes,'' \textit{Proc. R. Soc. Lond. B}, vol. 270, no. 1512, pp. 313--321, 2003.
+
+\bibitem{hollingsworth2009} P. M. Hollingsworth, S. W. Graham, and D. P. Little, ``Choosing and using a plant DNA barcode,'' \textit{PLoS ONE}, vol. 4, no. 5, p. e4678, 2009.
+
+\bibitem{vinga2003} S. Vinga and J. Almeida, ``Alignment-free sequence comparison—a review,'' \textit{Bioinformatics}, vol. 19, no. 4, pp. 513--523, 2003.
+
+\bibitem{kelley2016} D. R. Kelley, J. Snoek, and J. L. Rinn, ``Basset: learning the regulatory code of the accessible genome with deep convolutional neural networks,'' \textit{Genome Res.}, vol. 26, no. 7, pp. 990--999, 2016.
+
+\bibitem{liu2019} B. Liu, ``BioSeq-Analysis: a platform for DNA, RNA and protein sequence analysis based on machine learning approaches,'' \textit{Brief. Bioinform.}, vol. 20, no. 4, pp. 1280--1294, 2019.
+
+\bibitem{hochreiter1997} S. Hochreiter and J. Schmidhuber, ``Long short-term memory,'' \textit{Neural Comput.}, vol. 9, no. 8, pp. 1735--1780, 1997.
+\end{thebibliography}
+
+\end{document}

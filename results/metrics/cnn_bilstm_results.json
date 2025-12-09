@@ -1,0 +1,11 @@
+{
+  "model": "CNN-BiLSTM",
+  "test_loss": 0.5811982154846191,
+  "test_accuracy": 0.8733333349227905,
+  "test_precision": 0.9488151669502258,
+  "test_recall": 0.8341666460037231,
+  "total_params": 145286,
+  "epochs_trained": 29,
+  "batch_size": 32,
+  "learning_rate": 0.001
+}
