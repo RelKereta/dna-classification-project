@@ -1,0 +1,392 @@
+=== PAGE 1 ===
+Ant Colony Simulation
+Computational Biology Final Report
+Benedictus Bellion Leander
+Computer Science Department
+School of Computing and Creative Arts
+Bina Nusantara University,
+Jakarta, Indonesia 11480
+benedictus.leander@binus.ac.idChristopher Darren Muljono
+Computer Science Department
+School of Computing and Creative Arts
+Bina Nusantara University,
+Jakarta, Indonesia 11480
+christopher.muljono001@binus.ac.id
+Abstract—This paper presents an interactive simulation and
+analysis of Ant Colony Optimization (ACO) algorithms applied
+to foraging pathfinding in dynamic grid-based environments.
+The study investigates how different parameter configurations—
+specifically pheromone importance (α), heuristic importance (β),
+and diffusion mechanisms—affect emergent trail formation and
+optimization efficiency. Through visual analysis of simulated ant
+behavior, we demonstrate how decentralized agents collectively
+converge on optimal food-to-nest routes via pheromone-mediated
+positive feedback. Within an interactive Python environment
+using PyGame, our simulation allows real-time parameter ad-
+justment and environmental editing. Results visually confirm
+key ACO principles: balancedα/βparameters produce the most
+efficient trail consolidation, diffusion mechanisms enhance trail
+robustness, and the algorithm successfully navigates obstacles
+through self-organizing path adaptation. This work contributes to
+understanding parameter sensitivity in bio-inspired optimization
+algorithms and provides an educational tool for visualizing
+emergent collective intelligence.
+Index Terms—ACO,α,β, pheromone, heuristic, simulation,
+pathfinding
+I. INTRODUCTION
+Pathfinding optimization represents a fundamental challenge
+in computer science with applications ranging from robotics
+navigation to network routing and logistics planning. Bio-
+logical systems, particularly social insects like ants, have
+evolved elegant solutions through decentralized coordination
+mechanisms. Ant Colony Optimization (ACO), first formalized
+by Dorigo in 1992 (1), translates these biological principles
+into computational algorithms that have proven effective for
+solving complex optimization problems (2; 3).
+The core innovation of ACO lies in its use of artificial
+pheromones—virtual chemical trails that ants deposit and
+follow. This creates a positive feedback loop where successful
+paths become increasingly attractive, leading to the emergence
+of optimized routes without centralized control (4; 5). While
+theoretical analyses and quantitative evaluations of ACO are
+well-established in literature (2; 3), visual demonstrations of
+emergent trail formation remain relatively underexplored in
+educational and research contexts.
+A. Problem Statement
+Understanding how ACO parameters affect optimization dy-
+namics is crucial for effective algorithm application. However,parameter tuning often relies on trial-and-error or theoretical
+bounds rather than intuitive understanding of their effects
+on system behavior. This gap is particularly significant for
+educational purposes, where visual intuition can complement
+mathematical analysis.
+B. Challenges
+Key challenges in ACO implementation include balanc-
+ing exploration versus exploitation throughα/βparameters,
+managing pheromone evaporation and diffusion to prevent
+premature convergence or stagnation, and enabling adaptation
+to dynamic environments with obstacles and multiple food
+sources.
+C. Previous Work
+Research has extensively quantified ACO performance met-
+rics like convergence speed and solution quality (6). Visual-
+ization efforts have typically focused on final results rather
+than the dynamic process of trail formation (3?). Interactive
+simulations remain limited, particularly those allowing real-
+time parameter manipulation and environmental editing.
+II. METHODOLOGY
+A. System Overview
+The simulation was developed using Python 3.13.1 with
+the PyGame library for real-time visualization and inter-
+activity. The implementation follows an object-oriented de-
+sign pattern with six core classes that encapsulate distinct
+simulation components. The simulation runs at a default
+rate of 30 frames per second (FPS), providing smooth vi-
+sual feedback while maintaining computational efficiency
+for real-time parameter adjustment. The complete source
+code is publicly available on GitHub [https://github.com/
+Aba11s/CompBio-FP-AntColonySimulation.git] to ensure re-
+producibility and facilitate further research."
+Core class structure:
+•AntSimulation (Main): Orchestrates the simulation loop,
+handles event processing, and manages overall system
+state
+•Grid: Represents the discrete environment, managing cell
+states and spatial relationships
+
+=== PAGE 2 ===
+•Ant: Implements individual ant behavior and ACO
+decision-making logic
+•FoodCluster & Food: Handle food distribution, manage-
+ment, and visualization
+•Editor: Provides interactive environment modification
+tools
+•Config: Centralizes all tunable parameters and simulation
+settings
+This modular architecture enables independent testing of
+components and facilitates the addition of new features or
+algorithms.
+B. Grid Implementation
+The simulation environment uses a discrete grid measur-
+ing 100×100 cells, corresponding to a display resolution of
+700×700 pixels with each cell occupying 7×7 pixels. This
+discretization balances visual clarity with computational ef-
+ficiency, allowing for real-time pheromone updates and path
+visualization.
+Each grid cell maintains:
+•Pheromone levels: Two independent values for food-
+bound pheromones (red) and nest-bound pheromones
+(blue)
+•Heuristic values: Precomputed attraction strengths to food
+sources and the nest
+•Obstacle flags: Boolean indicating impassable terrain
+•Food objects: Reference to Food instances when present
+Key Grid operations include:
+•Coordinate conversion between pixel space and grid
+indices
+•Neighborhood queries for ant movement decisions
+•Pheromone evaporation and diffusion calculations
+•Heuristic field updates when food distribution changes
+C. ACO Implementation
+The ACO algorithm follows the standard Ant System prob-
+ability formula (2; 4). For an ant at cell *i* considering
+movement to neighboring cell *j*, the probability is calculated
+as:
+Pij=[τij]α·[ηij]β
+P
+k∈N i[τik]α·[ηik]β
+Where:
+•τijrepresents the pheromone concentration on the path
+from cellitoj
+•ηijis the heuristic value (attractiveness) of cellj
+•αcontrols pheromone importance (default: 1.0)
+•βcontrols heuristic importance (default: 3.0)
+•N idenotes the set of valid neighboring cells
+This formula balances between exploiting established
+pheromone trails (τ) and exploring promising areas based on
+heuristics (η) (3; 7). However, allowing ants to move freely
+to 8 adjacent cells results in a very erratic movement pattern
+from ants. To counter this, ants are given a "heading" and
+are only allowed 3 cells at their heading (e.g. an ant movingleft can only go left, top-left, or bottom, left). If the cells are
+obstructed, then ants are allowed to choose between the other
+cells that are unobstructed.
+D. Dual-Pheromone System
+Unlike basic ACO implementations that use a single
+pheromone type, our system employs two distinct pheromone
+layers that encode directional information:
+•To-food pheromones (red): Deposited by ants returning
+to the nest after food collection. These guide hungry ants
+toward food sources.
+•To-nest pheromones (blue): Deposited by ants searching
+for food. These guide food-carrying ants back to the nest.
+Each ant follows the appropriate pheromone type based on
+its current state, creating bidirectional optimization where both
+outbound and return paths are independently optimized (2).
+E. Heuristic Computation
+Heuristics provide directional guidance that accelerates
+initial exploration before strong pheromone trails form:
+1) Food Heuristics:Calculated as a summed Gaussian field
+from all food clusters.
+For each food cluster centered at(x c, yc)with radiusr:
+ηfood(x, y) =X
+clustersA
+2πσ2exp
+−(x−x c)2+ (y−y c)2
+2σ2
+(1)
+whereAscales with cluster food quantity andσcontrols
+influence spread. Updated dynamically when food clusters
+are added, removed, or depleted.
+2) Nest Heuristics:Global linear attraction field centered
+at the nest position(x n, yn):
+ηnest(x, y) = max 
+0,1−d 
+(x, y),(x n, yn)
+Rmax!
+(2)
+wheredis Euclidean distance andR max is the maximum
+influence radius. Provides consistent gradient guidance toward
+the nest. Both heuristic fields are normalized to[0,1]and
+cached for performance, with food heuristics recalculated only
+when food distribution changes significantly.
+F . Parameter Configuration
+TABLE I: Parameter Settings for ACO Simulation Experi-
+ments
+Parameter Symbol Default Description
+Pheromone importanceα1.0 Trail following strength
+Heuristic importanceβ3.0 Exploratory attraction
+Evaporation rateρ0.1 Pheromone decay per cycle
+Diffusion rateδ0.1 Pheromone spread
+Max pheromoneτ max 100.0 Saturation limit
+Drop strengthτ drop 15.0 Initial deposit
+
+=== PAGE 3 ===
+G. Interactive Features
+1) Editor Mode:The simulation includes a comprehensive
+editor with brush-based tools for environment manipulation:
+•Obstacle painting: Add or remove impassable terrain with
+adjustable brush size
+•Food cluster placement: Create Gaussian-distributed food
+sources with configurable radius and density
+•Ant placement/removal: Directly add or remove ants from
+specific locations
+•Pheromone painting: Manually add or erase pheromones
+for controlled experiments
+•Brush size adjustment: Dynamic radius control (1-10
+cells) for all editing tools
+2) Real-Time Parameter Tuning:During simulation, users
+can:
+•Adjustαandβparameters incrementally to observe
+immediate effects on trail formation
+•Toggle pheromone diffusion on/off to compare trail char-
+acteristics
+•Modify evaporation rates to control trail persistence
+•Change ant population size to examine scalability effects
+III. RESULTS
+A. Trail Formation Comparison
+This section compares how ant trails emerge and converge
+between a diffusion and a non-diffusion model. Each is com-
+pared at similar simulation steps. For pheromone trail clarity,
+ant visibility is toggled off.
+Fig. 1: trail formation at 150th sim-step
+Figure 1 shows many pheromone branches that form from
+each food source. This figure also shows two paths already
+established between the food sources on the right side and
+the nest.
+Figure 2 shows a thicker trail being formed from each food
+source to the nest. There are visibly less smaller branches
+Fig. 2: trail formation at 150th sim-step with diffusion
+that stem out from each food source
+Fig. 3: path convergence after 1500th sim-step
+After 1500 simulation steps, figure 3 shows 2 pheromones
+paths from the food source on the right to the nest. Branching
+from the food source on the left is almost no longer visible.
+Similarly, after 1500 simulation steps, figure 4 shows 2
+thicker pheromone trails converging between the food source
+on the top-right, bottom-left, and the nest. Apart from a faint
+trail from the bottom-right food source, There are no small
+branching trails visible.
+B. Trail Efficiency
+*NOTE:These values represent approximate averages from
+multiple simulation runs and may vary due to the stochastic
+
+=== PAGE 4 ===
+Fig. 4: path convergence after 1500th sim-step with diffusion
+TABLE II: ACO Parameter Efficiency Comparison
+Configuration Food/sec Efficiency Trail Type
+Without Diffusion
+α= 1.0, β= 1.042.22 100% Thin
+α= 1.0, β= 3.045.62 108% Moderate
+α= 1.0, β= 5.032.81 78% Dispersed
+With Diffusion
+α= 1.0, β= 1.0100.16 237% Compact
+α= 1.0, β= 3.0120.07 284% Optimal
+α= 1.0, β= 5.0118.06 280% Wide
+nature of ACO algorithms. However, relative trends and cor-
+relations remain consistent across multiple runs.
+IV. DISCUSSION
+A. Interpretation oF Visual Patterns
+From numerous testing, the ratio betweenαandβis a
+key parameter in affecting the trail formation behaviour. In
+highβconfigurations, the ants produce a more exploratory
+landscape of trails. As a result, trails are less persistent and
+continuously change, suitable in a dynamic enviroment where
+food sources, and obstacles quickly change. Meanwhile, in
+highαconfigurations, ants tend to stick to an existing path,
+reinforcing them rather than deviate and produce branches.
+Trails are more robust which results in consistent efficiency.
+However, these types of path are prone to local optimas as
+they are less sensitive to a dynamic environment.
+B. Role of Diffusion
+Diffusion plays two major roles in the simulation:
+1) a "Magnet" for ants:A notable constraint of a strictly
+grid-based ant simulation is the inherent challenge of ac-
+curately modeling antennal perception. Implementing fine-
+grained directional sensing by iteratively checking adjacent or
+forward-facing tiles imposes significant computational over-
+head, a cost that is often prohibitive. Consequently, standard
+grid-based models typically omit explicit antenna simulation.Pheromone diffusion effectively mitigates this limitation by
+extending the spatial range of chemical signal detection. Ants
+can thus sense pheromone gradients across multiple grid cells,
+which facilitates both the robust recruitment of additional ants
+to a trail and the maintenance of cohesion among those already
+following it.
+2) Self-sustaining and optimizing trails:Pheromone diffu-
+sion further enhances the robustness of collective foraging
+trails. In models that omit this process, pheromone deposits
+remain localized as discrete, narrow strands, requiring contin-
+uous reinforcement by individual ants. In contrast, diffusion
+promotes the formation of broad, self-sustaining pheromonal
+“highways” through spatial averaging. Additionally, the spatial
+spread of pheromones enables ants to shorten paths by travers-
+ing interior chords during turns rather than strictly following
+an established curve. Over successive iterations, this corner-
+cutting behavior is reinforced and converges towards a more
+linear trajectory.
+C. Comparison with Theoretical ACO Principles
+Based on our visual analysis, the simulation confirms ACO’s
+foundational principle of positive feedback, dynamically il-
+lustrating how initially diffuse exploration self-organizes into
+consolidated trails over time and space (4; 5). Furthermore, it
+clarifies the environment-dependent nature of the exploration–
+exploitation balance: optimal pheromone (α) and heuristic
+(β) parameter ratios shift, with simple environments favoring
+stronger pheromone influence and complex, obstacle-rich en-
+vironments requiring greater heuristic bias, thereby providing
+an intuitive validation of theoretical predictions (3; 7).
+V. CONCLUSION
+A. Insights
+This study demonstrates that visual analysis provides unique
+insights into Ant Colony Optimization dynamics that com-
+plement quantitative metrics. The simulation reveals how
+balancedα/βparameters (α=1.0,β=3.0) produce optimal trail
+formation, while pheromone diffusion serves dual purposes:
+maintaining trail persistence and extending effective sensing
+ranges. Most significantly, the visual patterns confirm ACO’s
+core emergent property—decentralized agents can collectively
+discover and optimize paths without centralized coordination
+through simple pheromone-mediated feedback.
+B. Lessons and Limitations
+The implementation highlights several key lessons: grid-
+based simulations require careful design to balance biolog-
+ical fidelity with computational efficiency, parameter tuning
+is highly context-dependent, and diffusion mechanisms are
+essential rather than optional for realistic ant behavior. Pri-
+mary limitations include grid discretization effects, simplified
+ant sensing capabilities, and the trade-off between real-time
+interactivity and simulation scale. The stochastic nature of
+ACO also means results exhibit inherent variability that must
+be acknowledged in analysis.
+
+=== PAGE 5 ===
+C. Future Work
+Three promising directions emerge from this research:
+1) Multi-colony simulations to study competitive and co-
+operative interactions between distinct ant populations,
+potentially revealing emergent territorial patterns and
+resource competition dynamics.
+2) Specialized ant roles including explorer ants with
+higher heuristic sensitivity, carrier ants optimized for
+trail following, and scout ants with expanded sensing
+ranges—mimicking real colony polymorphism.
+3) Parallelization strategies utilizing GPU acceleration or
+distributed computing to enable larger-scale simulations
+(1000+ ants, 500×500+ grids) while maintaining real-
+time visualization, potentially through spatial partition-
+ing or ant behavior offloading.
+The interactive simulation framework developed here pro-
+vides a foundation for these extensions, offering both research
+utility and educational value in understanding bio-inspired
+optimization algorithms.
+REFERENCES
+[1] M. Dorigo, “Optimization, learning and natural algo-
+rithms,” Ph.D. dissertation, Politecnico di Milano, Italy,
+1992, ph.D. dissertation.
+[2] M. Dorigo and T. Stützle,Ant Colony Optimization. MIT
+Press, 2004.
+[3] C. Blum, “Ant colony optimization: Introduction and
+recent trends,”Physics of Life Reviews, vol. 2, no. 4,
+pp. 353–373, 2005.
+[4] M. Dorigo, V . Maniezzo, and A. Colorni, “The ant
+system: Optimization by a colony of cooperating agents,”
+IEEE Transactions on Systems, Man, and Cybernetics,
+Part B, vol. 26, no. 1, pp. 29–41, 1996.
+[5] A. Colorni, M. Dorigo, and V . Maniezzo, “Distributed
+optimization by ant colonies,” inProceedings of the First
+European Conference on Artificial Life, 1991, pp. 134–
+142.
+[6] D. Merkle and M. Middendorf, “Modeling the dynamics
+of ant colony optimization,”Evolutionary Computation,
+vol. 10, no. 3, pp. 235–262, 2002.
+[7] T. Stützle and H. H. Hoos, “Ant system and local search
+for the traveling salesman problem,” inProceedings
+of the IEEE International Conference on Evolutionary
+Computation (ICEC), 1997, pp. 309–314.
+[8] W. J. Gutjahr, “A graph-based ant system and its conver-
+gence,”Future Generation Computer Systems, vol. 16,
+no. 8, pp. 873–888, 2000.
+[9] N. Monmarché and E.-G. Talbi, “Ant colony optimization
+and swarm intelligence,”Wiley Encyclopedia of Opera-
+tions Research and Management Science, 2010.
+[10] K. Socha and M. Dorigo, “Ant colony optimization for
+continuous domains,”European Journal of Operational
+Research, vol. 185, no. 3, pp. 1155–1173, 2008.

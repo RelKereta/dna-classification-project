@@ -36,7 +36,7 @@ def train_naive_bayes(k_values=[3, 4, 5, 6], alpha_values=[0.1, 0.5, 1.0]):
     print("=" * 80)
     
     # Load and split data
-    data = load_and_clean_data('dna_dataset_expanded.csv')
+    data = load_and_clean_data('data/dna_dataset_expanded.csv')
     
     best_accuracy = 0
     best_k = None

@@ -1,9 +1,9 @@
 {
   "model": "CNN",
-  "test_loss": 0.6651912331581116,
-  "test_accuracy": 0.8516666889190674,
-  "test_precision": 0.9545454382896423,
-  "test_recall": 0.8050000071525574,
+  "test_loss": 0.6801719069480896,
+  "test_accuracy": 0.8500000238418579,
+  "test_precision": 0.9481915831565857,
+  "test_recall": 0.8083333373069763,
   "total_params": 174086,
   "epochs_trained": 50,
   "batch_size": 32,

@@ -4,6 +4,7 @@ Uses trained models to predict taxonomic groups from DNA sequences.
 
 Features:
 - Manual DNA sequence input
+- Clipboard paste support (Ctrl+V)
 - FASTA file upload
 - Preset example sequences
 - Random sequence generator
@@ -12,14 +13,16 @@ Features:
 """
 
 import pygame
-import sys
+import sy   s
 import os
 import numpy as np
 import pickle
 from pathlib import Path
+import pyperclip
 
-# Add src to path
-sys.path.append('src')
+# Add parent directory to path so we can import from src
+parent_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, parent_dir)
 
 # Set up display before importing tensorflow
 os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = "1"
@@ -110,17 +113,18 @@ class DNAClassifierGUI:
         self.input_box = pygame.Rect(50, 110, WIDTH - 100, 115)
         
         # Action Buttons
-        button_width = 190
+        button_width = 150
         button_height = 48
-        button_spacing = 18
+        button_spacing = 15
         start_x = 50
         start_y = 250
         
         self.buttons = {
             'predict': pygame.Rect(start_x, start_y, button_width, button_height),
-            'clear': pygame.Rect(start_x + button_width + button_spacing, start_y, button_width, button_height),
-            'load_fasta': pygame.Rect(start_x + 2*(button_width + button_spacing), start_y, button_width, button_height),
-            'random': pygame.Rect(start_x + 3*(button_width + button_spacing), start_y, button_width, button_height),
+            'paste': pygame.Rect(start_x + button_width + button_spacing, start_y, button_width, button_height),
+            'clear': pygame.Rect(start_x + 2*(button_width + button_spacing), start_y, button_width, button_height),
+            'load_fasta': pygame.Rect(start_x + 3*(button_width + button_spacing), start_y, button_width, button_height),
+            'random': pygame.Rect(start_x + 4*(button_width + button_spacing), start_y, button_width, button_height),
         }
         
         # Preset buttons - 2 rows of 3
@@ -251,6 +255,34 @@ class DNAClassifierGUI:
     def generate_random_sequence(self, length=200):
         """Generate random DNA sequence"""
         return ''.join(np.random.choice(['A', 'C', 'G', 'T'], length))
+    
+    def paste_from_clipboard(self):
+        """Paste and clean sequence from clipboard"""
+        try:
+            clipboard_text = pyperclip.paste()
+            if not clipboard_text:
+                self.error_message = "Clipboard is empty"
+                return None
+            
+            # Clean the text: remove FASTA headers, spaces, newlines
+            lines = clipboard_text.strip().split('\n')
+            sequence = ''.join([
+                line.strip() for line in lines 
+                if not line.startswith('>') and not line.startswith(';')
+            ])
+            
+            # Remove non-DNA characters except ACGT
+            sequence = ''.join([c.upper() for c in sequence if c.upper() in 'ACGT'])
+            
+            if not sequence:
+                self.error_message = "No valid DNA sequence found in clipboard"
+                return None
+            
+            return sequence
+            
+        except Exception as e:
+            self.error_message = f"Paste error: {str(e)}"
+            return None
     
     def load_fasta_file(self):
         """Load sequence from FASTA file"""
@@ -470,6 +502,13 @@ class DNAClassifierGUI:
                     else:
                         self.error_message = error
                 
+                elif self.buttons['paste'].collidepoint(event.pos):
+                    seq = self.paste_from_clipboard()
+                    if seq:
+                        self.dna_input = seq
+                        self.predictions = None
+                        self.error_message = ""
+                
                 elif self.buttons['clear'].collidepoint(event.pos):
                     self.dna_input = ""
                     self.predictions = None
@@ -493,7 +532,14 @@ class DNAClassifierGUI:
                         self.predictions = None
             
             if event.type == pygame.KEYDOWN and self.input_active:
-                if event.key == pygame.K_RETURN:
+                # Handle Ctrl+V or Cmd+V paste
+                if event.key == pygame.K_v and (pygame.key.get_mods() & pygame.KMOD_CTRL or pygame.key.get_mods() & pygame.KMOD_META):
+                    seq = self.paste_from_clipboard()
+                    if seq:
+                        self.dna_input = seq
+                        self.predictions = None
+                        self.error_message = ""
+                elif event.key == pygame.K_RETURN:
                     seq, error = self.validate_sequence(self.dna_input)
                     if seq:
                         self.predictions = self.predict_sequence(seq)
@@ -533,7 +579,7 @@ class DNAClassifierGUI:
             self.screen.blit(title, (WIDTH // 2 - title.get_width() // 2, 40))
             
             # Subtitle
-            subtitle = FONT_SMALL.render("Enter DNA sequence", True, DARK_GRAY)
+            subtitle = FONT_SMALL.render("Enter DNA sequence or paste (Ctrl+V)", True, DARK_GRAY)
             self.screen.blit(subtitle, (WIDTH // 2 - subtitle.get_width() // 2, 85))
             
             # Input box
@@ -543,6 +589,8 @@ class DNAClassifierGUI:
             mouse_pos = pygame.mouse.get_pos()
             self.draw_button(self.buttons['predict'], "Predict", GREEN, 
                            self.buttons['predict'].collidepoint(mouse_pos))
+            self.draw_button(self.buttons['paste'], "Paste", ORANGE, 
+                           self.buttons['paste'].collidepoint(mouse_pos))
             self.draw_button(self.buttons['clear'], "Clear", RED, 
                            self.buttons['clear'].collidepoint(mouse_pos))
             self.draw_button(self.buttons['load_fasta'], "Load Fasta", BLUE, 

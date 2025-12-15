@@ -37,7 +37,7 @@ def train_cnn_bilstm(epochs=50, batch_size=32, learning_rate=0.001):
     print("=" * 80)
     
     # Load and split data
-    data = load_and_clean_data('dna_dataset_expanded.csv')
+    data = load_and_clean_data('data/dna_dataset_expanded.csv')
     
     # Prepare data for CNN-BiLSTM (one-hot encoding)
     cnn_data = prepare_cnn_data(

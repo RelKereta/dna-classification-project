@@ -8,8 +8,10 @@ import sys
 import os
 import time
 
-# Add src to path
-sys.path.append('src')
+# Add src to path - use absolute path from script location
+script_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(script_dir, 'src'))
+sys.path.insert(0, script_dir)
 
 print("=" * 80)
 print("DNA SEQUENCE CLASSIFICATION - TRAINING ALL MODELS")
